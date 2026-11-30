@@ -3,7 +3,7 @@ title = "I built a sound mode switcher for my Mac"
 date = "2026-11-28"
 +++
 
-TVs and soundbars have sound modes. Press a button and you get Cinema, Voice, or Night. My Mac has nothing like that. Turn the volume up to hear the dialogue, and the next explosion is far too loud. So I built [SoundModes](https://github.com/saikatkumardey/soundmodes). It's a free, open-source menu-bar app. Pick a mode, and everything your Mac plays goes through it.
+TVs and soundbars have sound modes. Press a button and you get Cinema, Voice, or Night. macOS doesn't have this built in. I started with an EQ app, but most of the good stuff was behind a paid Pro tier. So I built [SoundModes](https://github.com/saikatkumardey/soundmodes). It's a free, open-source menu-bar app. Pick a mode, and everything your Mac plays goes through it.
 
 ![The SoundModes menu](https://raw.githubusercontent.com/saikatkumardey/soundmodes/main/docs/screenshot.png)
 
