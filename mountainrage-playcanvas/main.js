@@ -10,6 +10,8 @@ import { drawHud } from './hud.js';
 import { finishAt, createRun, respawn, stepRun, autopilot } from './world.js';
 
 const STEP = 1 / 60;
+// Physics runs at 60 Hz. Drawing blends the last two steps, so 120 Hz screens get 120 distinct frames.
+const SMOOTH = ['x', 'y', 'z', 'yaw', 'flip', 'whip', 'slope', 'comp'];
 const query = new URLSearchParams(location.search);
 const bot = query.has('bot');
 const startAt = Number(query.get('at')) || undefined; // metres down the trail
@@ -22,14 +24,34 @@ export function start(theme) {
 
   const memory = {};
   let run, steer, wait, note, noteFor, carry = 0;
+  let before, beforeSteer;
+  const view = {};
+
+  function snapshot() {
+    before = { ...run };
+    beforeSteer = steer;
+  }
+
+  // the state to draw, a fraction t of the way from the previous step to the current one
+  function blend(t) {
+    Object.assign(view, run);
+    for (const k of SMOOTH) {
+      const d = run[k] - before[k];
+      // a big jump is a respawn or an angle reset, not motion
+      if (Math.abs(d) < 3) view[k] = before[k] + d * t;
+    }
+    return view;
+  }
 
   function restart() {
     run = createRun(startAt);
     steer = wait = noteFor = 0;
+    snapshot();
     camera.follow(run, 1);
   }
 
   function step() {
+    snapshot();
     if (run.w >= finishAt) return;
     if (run.mode === 'crash') {
       wait += STEP;
@@ -52,8 +74,9 @@ export function start(theme) {
     carry += Math.min(dt, 0.1);
     for (; carry >= STEP; carry -= STEP) step();
     noteFor -= dt;
-    rider.update(run, steer);
-    camera.follow(run, 1 - Math.exp(-8 * dt));
+    const t = carry / STEP, shown = blend(t);
+    rider.update(shown, beforeSteer + (steer - beforeSteer) * t);
+    camera.follow(shown, 1 - Math.exp(-8 * dt));
     sun.setPosition(camera.eye);
     drawHud(run, theme, noteFor > 0 ? note : '');
   });
