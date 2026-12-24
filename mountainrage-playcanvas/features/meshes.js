@@ -44,8 +44,8 @@ function boughs(tiers = 7, around = 5) {
 }
 
 export const MESHES = {
-  cylinder: () => new pc.CylinderGeometry({ radius: 0.5, height: 1, capSegments: 6 }),
-  cone: () => new pc.ConeGeometry({ baseRadius: 0.5, height: 1, capSegments: 7 }),
+  cylinder: () => new pc.CylinderGeometry({ radius: 0.5, height: 1, capSegments: 6, heightSegments: 1 }),
+  cone: () => new pc.ConeGeometry({ baseRadius: 0.5, height: 1, capSegments: 7, heightSegments: 1 }),
   rock: lumpyRock,
   boughs,
 };

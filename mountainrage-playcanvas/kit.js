@@ -10,6 +10,20 @@ addEventListener('resize', () => app.resizeCanvas());
 // phones have very dense screens; drawing every pixel is too slow
 app.graphicsDevice.maxPixelRatio = Math.min(devicePixelRatio, 1.5);
 
+// If frames stay slow, draw fewer pixels. It only steps down, so the picture never flickers.
+let slow = 0, frames = 0;
+app.on('update', (dt) => {
+  if (dt > 0.25) return; // tab was hidden or loading
+  slow += dt > 1 / 50 ? 1 : 0;
+  if (++frames < 90) return;
+  const ratio = app.graphicsDevice.maxPixelRatio;
+  if (slow > 30 && ratio > 0.75) {
+    app.graphicsDevice.maxPixelRatio = Math.max(0.75, ratio - 0.25);
+    app.resizeCanvas();
+  }
+  slow = frames = 0;
+});
+
 const cache = new Map();
 const textures = {};
 const CUTOUT = ['bough']; // textures with see-through parts
@@ -79,19 +93,41 @@ export function meshEntity(mesh, material) {
 }
 
 // Draw one geometry many times. items: {pos:[x,y,z], yaw, scale:[x,y,z]}
+// Items are grouped into stretches of trail, so the graphics card skips the ones out of view.
+const STRETCH = 60; // metres
+
 export function scatter(shapeData, look, items) {
   if (!items.length) return;
   const device = app.graphicsDevice;
+  const mesh = shapeData instanceof pc.Mesh ? shapeData : pc.Mesh.fromGeometry(device, shapeData);
+  const stretches = new Map();
+  for (const it of items) {
+    const key = Math.floor(it.pos[2] / STRETCH);
+    if (!stretches.has(key)) stretches.set(key, []);
+    stretches.get(key).push(it);
+  }
+  for (const list of stretches.values()) instances(mesh, mat(look), list);
+}
+
+function instances(mesh, material, items) {
+  const device = app.graphicsDevice;
   const data = new Float32Array(items.length * 16);
   const m = new pc.Mat4(), p = new pc.Vec3(), q = new pc.Quat(), s = new pc.Vec3();
+  const min = new pc.Vec3(Infinity, Infinity, Infinity), max = new pc.Vec3(-Infinity, -Infinity, -Infinity);
   items.forEach((it, i) => {
     m.setTRS(p.set(...it.pos), q.setFromEulerAngles(0, it.yaw || 0, 0), s.set(...it.scale));
     data.set(m.data, i * 16);
+    // a box that holds the item at any rotation
+    const r = Math.hypot(...it.scale);
+    min.set(Math.min(min.x, p.x - r), Math.min(min.y, p.y - r), Math.min(min.z, p.z - r));
+    max.set(Math.max(max.x, p.x + r), Math.max(max.y, p.y + r), Math.max(max.z, p.z + r));
   });
   const vb = new pc.VertexBuffer(device, pc.VertexFormat.getDefaultInstancingFormat(device), items.length, { data });
-  const mesh = shapeData instanceof pc.Mesh ? shapeData : pc.Mesh.fromGeometry(device, shapeData);
-  const e = meshEntity(mesh, mat(look));
-  e.render.meshInstances[0].setInstancing(vb);
+  const instance = meshEntity(mesh, material).render.meshInstances[0];
+  instance.setInstancing(vb, true);
+  const box = new pc.BoundingBox();
+  box.setMinMax(min, max);
+  instance.setCustomAabb(box);
 }
 
 export function textPanel(lines, bg, fg) {
