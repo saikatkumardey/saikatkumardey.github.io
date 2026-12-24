@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mountain Rage (PlayCanvas)</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font:700 18px system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #000}
+  canvas{display:block}
+  #hud,#msg{position:fixed;left:0;right:0;pointer-events:none}
+  #hud{top:12px;display:flex;justify-content:space-between;padding:0 16px;white-space:pre}
+  #msg{top:30%;text-align:center;font-size:32px;white-space:pre}
+</style>
+<canvas id="c"></canvas>
+<div id="hud"><span id="left"></span><span id="mid"></span><span id="right"></span></div>
+<div id="msg"></div>
+<script type="importmap">{"imports":{"playcanvas":"https://cdn.jsdelivr.net/npm/playcanvas@2.25.0/build/playcanvas.mjs"}}</script>
+<script type="module">
+  // ?m=fuji | kanchenjunga | ridge
+  const asked = new URLSearchParams(location.search).get('m');
+  const name = ['fuji', 'kanchenjunga', 'ridge'].includes(asked) ? asked : 'fuji';
+  globalThis.__mt = name; // the simulation reads this when it loads
+  const { default: theme } = await import(`./themes/${name}.js`);
+  const { start } = await import('./main.js');
+  start(theme);
+</script>
