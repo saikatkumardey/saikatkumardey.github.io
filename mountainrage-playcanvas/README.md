@@ -1,7 +1,7 @@
 # Mountain Rage, PlayCanvas port
 
 Run: `python3 -m http.server` in this folder, then open `http://localhost:8000/?m=fuji`.
-Keys: A/D steer, W pedal, S brake, Space jump or flip, R restart. `&bot` rides by itself.
+Keys: A/D steer, W pedal, S brake, Space jump or flip, R restart. `&bot` rides by itself. `&at=900` starts 900 m down.
 
 ## Add a mountain
 
@@ -14,7 +14,8 @@ Keys: A/D steer, W pedal, S brake, Space jump or flip, R restart. `&bot` rides b
 | File | Job |
 |---|---|
 | `levels/` | Track data, one file per mountain |
-| `themes/` | Look and obstacle styles, one file per mountain |
+| `themes/` | Look, textures and obstacle styles, one file per mountain |
+| `assets/` | Textures copied from the live site |
 | `prefabs.js` | Object shapes as data |
 | `kit.js` | The reusable library: materials, spawn, scatter, signs |
 | `features/` | Terrain, bridges, obstacles, signs, landmarks |

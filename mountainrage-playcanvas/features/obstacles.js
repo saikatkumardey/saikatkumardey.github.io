@@ -1,21 +1,15 @@
 // Draws what the simulation can hit, using theme.obstacles.
-import * as pc from 'playcanvas';
 import { scatter, spawn } from '../kit.js';
 import { obstacles, logs } from '../world.js';
 import { prop } from './place.js';
-
-const GEOMETRY = {
-  cylinder: () => new pc.CylinderGeometry({ radius: 0.5, height: 1, capSegments: 6 }),
-  cone: () => new pc.ConeGeometry({ baseRadius: 0.5, height: 1, capSegments: 7 }),
-  rock: () => new pc.SphereGeometry({ radius: 0.5, latitudeBands: 4, longitudeBands: 6 }),
-};
+import { MESHES } from './meshes.js';
 
 export function hazards(theme) {
   const all = obstacles();
   for (const [type, { size, layers }] of Object.entries(theme.obstacles)) {
     const list = all.filter((o) => o.t === type);
     for (const { geometry, colour, lift, scale } of layers)
-      scatter(GEOMETRY[geometry](), colour, list.map((o, i) => {
+      scatter(MESHES[geometry](), colour, list.map((o, i) => {
         const s = size(o);
         return { pos: [o.x, o.y + s * lift, o.z], yaw: i * 47, scale: scale.map((v) => v * s) };
       }));

@@ -10,7 +10,9 @@ import { drawHud } from './hud.js';
 import { finishAt, createRun, respawn, stepRun, autopilot } from './world.js';
 
 const STEP = 1 / 60;
-const bot = new URLSearchParams(location.search).has('bot');
+const query = new URLSearchParams(location.search);
+const bot = query.has('bot');
+const startAt = Number(query.get('at')) || undefined; // metres down the trail
 
 export function start(theme) {
   const sun = createLighting(theme);
@@ -22,7 +24,7 @@ export function start(theme) {
   let run, steer, wait, note, noteFor, carry = 0;
 
   function restart() {
-    run = createRun();
+    run = createRun(startAt);
     steer = wait = noteFor = 0;
     camera.follow(run, 1);
   }

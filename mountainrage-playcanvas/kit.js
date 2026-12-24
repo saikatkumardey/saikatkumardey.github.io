@@ -9,13 +9,37 @@ app.setCanvasResolution(pc.RESOLUTION_AUTO);
 addEventListener('resize', () => app.resizeCanvas());
 
 const cache = new Map();
+const textures = {};
+const CUTOUT = ['bough']; // textures with see-through parts
+
+export function loadTextures(files = {}) {
+  return Promise.all(Object.entries(files).map(([name, file]) => new Promise((done, fail) => {
+    const asset = new pc.Asset(name, 'texture', { url: `./assets/${file}.webp` }, { srgb: !file.endsWith('_n') });
+    asset.ready(() => {
+      textures[name] = asset.resource;
+      asset.resource.anisotropy = 8;
+      done();
+    });
+    asset.on('error', fail);
+    app.assets.add(asset);
+    app.assets.load(asset);
+  })));
+}
+export const texture = (name) => textures[name];
 export const rgb = (hex) => new pc.Color().fromString(hex);
-export function mat(hex, extra) {
-  const key = hex + JSON.stringify(extra || {});
+// look: a colour ('#aabbcc') or a texture name ('@bark')
+export function mat(look, extra) {
+  const key = look + JSON.stringify(extra || {});
   if (!cache.has(key)) {
     const m = new pc.StandardMaterial();
-    m.diffuse = rgb(hex);
     m.gloss = 0.15;
+    if (look[0] === '@') {
+      const name = look.slice(1);
+      m.diffuseMap = textures[name];
+      if (CUTOUT.includes(name)) {
+        Object.assign(m, { opacityMap: textures[name], opacityMapChannel: 'a', alphaTest: 0.4, cull: pc.CULLFACE_NONE });
+      }
+    } else m.diffuse = rgb(look);
     Object.assign(m, extra);
     m.update();
     cache.set(key, m);
@@ -53,7 +77,7 @@ export function meshEntity(mesh, material) {
 }
 
 // Draw one geometry many times. items: {pos:[x,y,z], yaw, scale:[x,y,z]}
-export function scatter(geometry, hex, items) {
+export function scatter(shapeData, look, items) {
   if (!items.length) return;
   const device = app.graphicsDevice;
   const data = new Float32Array(items.length * 16);
@@ -63,7 +87,8 @@ export function scatter(geometry, hex, items) {
     data.set(m.data, i * 16);
   });
   const vb = new pc.VertexBuffer(device, pc.VertexFormat.getDefaultInstancingFormat(device), items.length, { data });
-  const e = meshEntity(pc.Mesh.fromGeometry(device, geometry), mat(hex));
+  const mesh = shapeData instanceof pc.Mesh ? shapeData : pc.Mesh.fromGeometry(device, shapeData);
+  const e = meshEntity(mesh, mat(look));
   e.render.meshInstances[0].setInstancing(vb);
 }
 

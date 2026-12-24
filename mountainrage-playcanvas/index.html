@@ -20,5 +20,7 @@
   globalThis.__mt = name; // the simulation reads this when it loads
   const { default: theme } = await import(`./themes/${name}.js`);
   const { start } = await import('./main.js');
+  const { loadTextures } = await import('./kit.js');
+  await loadTextures(theme.textures);
   start(theme);
 </script>

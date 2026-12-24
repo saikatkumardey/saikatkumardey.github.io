@@ -21,9 +21,9 @@ export const logs = sim.Ds;
 export const gaps = sim.Cn;
 export const zoneName = (w) => sim.di.reduce((name, z) => (w >= z[0] ? z[1] : name), sim.di[0][1]);
 
-export function createRun() {
+export function createRun(at = 4) {
   const state = sim.og(6);
-  sim.Z0(state, 4);
+  sim.Z0(state, at);
   return state;
 }
 export const respawn = (state) => sim.Z0(state);

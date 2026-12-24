@@ -4,7 +4,8 @@ import { bridges } from './features/bridges.js';
 import { hazards } from './features/obstacles.js';
 import { signs } from './features/signs.js';
 import { landmarks } from './features/landmarks.js';
+import { sky } from './features/sky.js';
 
-const FEATURES = [terrain, bridges, hazards, signs, landmarks];
+const FEATURES = [sky, terrain, bridges, hazards, signs, landmarks];
 
 export const buildTrack = (theme) => FEATURES.forEach((feature) => feature(theme));

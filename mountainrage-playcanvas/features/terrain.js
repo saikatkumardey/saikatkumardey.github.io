@@ -1,5 +1,6 @@
 import * as pc from 'playcanvas';
 import { app, rgb, mat, meshEntity } from '../kit.js';
+import { splatMaterial } from './splat.js';
 import { centreX, surfaceAt, finishAt } from '../world.js';
 
 const SIDE = [0, 0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.4, 5.4, 7, 9, 12, 16, 21, 28, 37, 49, 66, 92];
@@ -10,9 +11,9 @@ const noise = (a, b) => {
   return v - Math.floor(v);
 };
 
-export function terrain({ ground }) {
+export function terrain({ ground, textures }) {
   const colour = Object.fromEntries(Object.entries(ground).map(([k, v]) => [k, rgb(v)]));
-  const material = mat('#ffffff', { diffuseVertexColor: true, gloss: 0.05 });
+  const material = textures ? splatMaterial() : mat('#ffffff', { diffuseVertexColor: true, gloss: 0.05 });
   const n = COLS.length;
   const c = new pc.Color();
 
@@ -22,6 +23,12 @@ export function terrain({ ground }) {
       for (const d of COLS) {
         const w = from + r, x = centreX(w) + d, z = -w;
         const s = surfaceAt(x, z);
+        pos.push(x, s.y, z);
+        if (textures) {
+          const patchy = s.snow * (0.75 + 0.5 * noise(w >> 1, d >> 1));
+          col.push(...[s.floor, s.gold * 0.8, patchy, s.trail].map((v) => Math.max(0, Math.min(255, v * 255))));
+          continue;
+        }
         c.copy(colour.base);
         c.lerp(c, colour.forest, s.floor);
         c.lerp(c, colour.meadow, s.gold * 0.6);
@@ -29,7 +36,6 @@ export function terrain({ ground }) {
         c.lerp(c, colour.snow, s.snow);
         c.lerp(c, colour.trail, s.trail * 0.85);
         const shade = 0.93 + noise(w, d) * 0.12;
-        pos.push(x, s.y, z);
         col.push(...[c.r, c.g, c.b].map((v) => Math.min(255, v * shade * 255)), 255);
       }
     for (let r = 0; r < CHUNK; r++)
