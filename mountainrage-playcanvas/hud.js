@@ -9,7 +9,7 @@ export function drawHud(s, theme, note) {
   $('mid').textContent = `${clock}\n${zoneName(s.w)} · ${Math.round(Math.min(1, s.w / finishAt) * 100)}%`;
   $('right').textContent = `${s.score} style`;
   $('msg').textContent =
-    s.w >= finishAt ? `${theme.end}. You made it.\nPress R to ride again`
-    : s.lives <= 0 ? 'Out of lives\nPress R to retry'
+    s.w >= finishAt ? `${theme.end}. You made it.\nPress R or ↻ to ride again`
+    : s.lives <= 0 ? 'Out of lives\nPress R or ↻ to retry'
     : note;
 }

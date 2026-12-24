@@ -1,7 +1,7 @@
 # Mountain Rage, PlayCanvas port
 
 Run: `python3 -m http.server` in this folder, then open `http://localhost:8000/?m=fuji`.
-Keys: A/D steer, W pedal, S brake, Space jump or flip, R restart. `&bot` rides by itself. `&at=900` starts 900 m down.
+Touch screens get on-screen buttons. Keys: A/D steer, W pedal, S brake, Space jump or flip, R restart. `&bot` rides by itself. `&at=900` starts 900 m down.
 
 ## Add a mountain
 

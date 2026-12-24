@@ -5,7 +5,7 @@ import { buildTrack } from './track.js';
 import { createRider } from './rider.js';
 import { createCamera } from './camera.js';
 import { createLighting } from './lighting.js';
-import { readInput } from './input.js';
+import { readInput, setupTouch } from './input.js';
 import { drawHud } from './hud.js';
 import { finishAt, createRun, respawn, stepRun, autopilot } from './world.js';
 
@@ -46,6 +46,7 @@ export function start(theme) {
   }
 
   restart();
+  setupTouch(restart);
   app.keyboard.on('keydown', (e) => e.key === pc.KEY_R && restart());
   app.on('update', (dt) => {
     carry += Math.min(dt, 0.1);

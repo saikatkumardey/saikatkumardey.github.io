@@ -19,6 +19,10 @@ export function createCamera(theme) {
       want.set(bx, Math.max(s.y + 2.2 * view.up, heightAt(bx, bz) + 3.5), bz);
       eye.lerp(eye, want, blend);
       entity.setPosition(eye);
+      // on an upright phone, keep the view wide enough to see the trail edges
+      const upright = innerHeight > innerWidth;
+      entity.camera.horizontalFov = upright;
+      entity.camera.fov = upright ? 58 : 62;
       const ax = s.x + fx * view.ahead, az = s.z + fz * view.ahead;
       entity.lookAt(ax, Math.min(s.y + 0.6, heightAt(ax, az) + 1.5) + view.aim, az);
     },

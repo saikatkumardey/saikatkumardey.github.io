@@ -11,7 +11,7 @@ export function createLighting({ ambient, sky, fog, sun }) {
   const light = new pc.Entity();
   light.addComponent('light', {
     type: 'directional', color: rgb(sun.color), intensity: sun.intensity, castShadows: true,
-    shadowDistance: 60, shadowResolution: 2048, shadowBias: 0.3, normalOffsetBias: 0.06,
+    shadowDistance: 60, shadowResolution: matchMedia('(pointer: coarse)').matches ? 1024 : 2048, shadowBias: 0.3, normalOffsetBias: 0.06,
   });
   light.setLocalEulerAngles(...sun.angle);
   app.root.addChild(light);

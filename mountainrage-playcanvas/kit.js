@@ -7,6 +7,8 @@ export const app = new pc.Application(document.getElementById('c'), {
 app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
 app.setCanvasResolution(pc.RESOLUTION_AUTO);
 addEventListener('resize', () => app.resizeCanvas());
+// phones have very dense screens; drawing every pixel is too slow
+app.graphicsDevice.maxPixelRatio = Math.min(devicePixelRatio, 1.5);
 
 const cache = new Map();
 const textures = {};
