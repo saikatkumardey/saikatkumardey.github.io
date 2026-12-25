@@ -13,3 +13,17 @@ export function drawHud(s, theme, note) {
     : s.lives <= 0 ? 'Out of lives\nPress R or ↻ to retry'
     : note;
 }
+
+// Frames per second, averaged over half a second. Top right, under the score.
+const meter = document.body.appendChild(document.createElement('div'));
+meter.style.cssText = 'position:fixed;right:16px;top:40px;pointer-events:none';
+let count = 0, since = performance.now();
+requestAnimationFrame(function tick(now) {
+  count++;
+  if (now - since >= 500) {
+    meter.textContent = `${Math.round((count * 1000) / (now - since))} FPS`;
+    count = 0;
+    since = now;
+  }
+  requestAnimationFrame(tick);
+});
